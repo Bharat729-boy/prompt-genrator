@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#06070d" />
+  <title>Prompt Forge — Universal Prompt Generator</title>
+  <meta name="description" content="Turn rough Hinglish or English notes into a structured, copy-pasteable prompt for any AI model." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#idea">Skip to the idea input</a>
+
+  <div class="shell">
+    <header class="hero">
+      <p class="badge"><span aria-hidden="true">✦</span> Universal Prompt Generator</p>
+      <h1>Rough idea in.<br /><span class="grad">Structured prompt out.</span></h1>
+      <p class="lede">Messy Hinglish notes, half-finished thoughts, one-line asks — turn any of them into a precise, copy-pasteable prompt for websites, code, learning, plans or content.</p>
+    </header>
+
+    <main class="workspace">
+      <form class="card panel input-panel" id="generator" novalidate>
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Step 1</p>
+            <h2>Your rough idea</h2>
+          </div>
+          <span class="hint">Hinglish welcome</span>
+        </div>
+
+        <label class="sr-only" for="idea">Your rough idea</label>
+        <textarea
+          id="idea"
+          name="idea"
+          rows="6"
+          maxlength="4000"
+          placeholder="e.g. mujhe ek dark glass landing page chahiye for my AI writing tool — React + Tailwind, hero + pricing, mobile pe bhi clean lage..."
+          aria-describedby="ideaError"
+          spellcheck="true"
+        ></textarea>
+        <div class="input-meta">
+          <span id="ideaCount">0 characters</span>
+          <span id="detectHint" class="detect-hint" aria-live="polite"></span>
+        </div>
+        <p class="field-error" id="ideaError" role="alert" hidden></p>
+
+        <div class="presets-block">
+          <p class="eyebrow">Try an example</p>
+          <div class="presets" id="presets"></div>
+        </div>
+
+        <fieldset class="control">
+          <legend>Domain <span class="legend-hint">optional</span></legend>
+          <div class="segmented" id="domainOptions"></div>
+        </fieldset>
+
+        <fieldset class="control">
+          <legend>Prompt depth</legend>
+          <div class="depth-grid" id="depthOptions"></div>
+        </fieldset>
+
+        <button class="btn-primary" id="generateBtn" type="submit">
+          <span class="btn-label">Generate prompt</span>
+          <kbd>Ctrl / ⌘ + Enter</kbd>
+        </button>
+
+        <details class="api-settings" id="apiDetails">
+          <summary>
+            <span>Advanced · connect an LLM endpoint</span>
+            <span class="pill pill-sm" id="apiState" data-state="local"><span class="dot" aria-hidden="true"></span><span class="pill-text">Optional</span></span>
+          </summary>
+          <div class="api-body">
+            <p class="hint">The built-in engine always works. Point this at your own backend or an OpenAI-compatible endpoint for a stronger rewrite.</p>
+            <div class="field">
+              <label for="apiEndpoint">Endpoint URL</label>
+              <input id="apiEndpoint" type="url" inputmode="url" placeholder="https://your-api.com/v1/chat/completions" autocomplete="off" spellcheck="false" />
+            </div>
+            <div class="api-row">
+              <div class="field">
+                <label for="apiModel">Model (optional)</label>
+                <input id="apiModel" type="text" placeholder="gpt-4o-mini" autocomplete="off" spellcheck="false" />
+              </div>
+              <div class="field">
+                <label for="apiKey">API key (optional)</label>
+                <input id="apiKey" type="password" placeholder="sk-..." autocomplete="off" spellcheck="false" />
+              </div>
+            </div>
+            <div class="api-actions">
+              <button type="button" class="btn btn-secondary btn-small" id="saveApiBtn">Save connection</button>
+              <button type="button" class="btn btn-ghost btn-small" id="clearApiBtn">Disconnect</button>
+            </div>
+            <p class="api-message" id="apiMessage" role="status" aria-live="polite"></p>
+            <p class="hint subtle">The key stays in this browser only. In production, send requests to your own server proxy so the key never touches the client.</p>
+          </div>
+        </details>
+      </form>
+
+      <section class="card panel output-panel" aria-labelledby="outputTitle">
+        <div class="panel-head">
+          <div>
+            <p class="eyebrow">Step 2</p>
+            <h2 id="outputTitle">Your structured prompt</h2>
+          </div>
+          <span class="pill" id="engineStatus" data-state="local"><span class="dot" aria-hidden="true"></span><span class="pill-text">Local engine</span></span>
+        </div>
+        <p class="output-note" id="outputNote">Press Generate — or tap an example — to build a prompt. Nothing leaves this device.</p>
+
+        <label class="sr-only" for="promptOutput">Generated prompt (editable)</label>
+        <textarea
+          id="promptOutput"
+          class="output-text"
+          placeholder="Your generated prompt will appear here. Edit it freely before copying."
+          spellcheck="false"
+        ></textarea>
+
+        <div class="output-foot">
+          <p class="stats" id="promptStats">Empty · 0 words</p>
+          <div class="output-actions">
+            <button type="button" class="btn btn-ghost" id="clearOutputBtn" disabled>Clear</button>
+            <button type="button" class="btn btn-copy" id="copyBtn" disabled>Copy prompt</button>
+          </div>
+        </div>
+        <p class="sr-only" id="liveStatus" role="status" aria-live="polite"></p>
+      </section>
+    </main>
+
+    <section class="card history" aria-labelledby="historyTitle">
+      <div class="panel-head">
+        <div>
+          <p class="eyebrow">Recent</p>
+          <h2 id="historyTitle">Prompt history</h2>
+        </div>
+        <button type="button" class="btn btn-ghost btn-small" id="clearHistoryBtn" disabled>Clear history</button>
+      </div>
+      <p class="empty" id="historyEmpty">Nothing saved yet. Every prompt you generate is stored here — in this browser only.</p>
+      <ul class="history-list" id="historyList" hidden></ul>
+    </section>
+
+    <footer class="footer">
+      <p>Built for clarity. Runs entirely in your browser.</p>
+      <p class="footer-sub">Prompts never leave this device unless you connect your own endpoint.</p>
+    </footer>
+  </div>
+
+  <noscript>
+    <p class="noscript">This generator needs JavaScript to build prompts. Enable it and reload the page.</p>
+  </noscript>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
